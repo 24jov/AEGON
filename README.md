@@ -1,5 +1,7 @@
 # AEGON Security Engine
 
+**Repository:** <https://github.com/24jov/AEGON>
+
 A multi-tenant security analysis API for enterprise and government engineering/SOC teams. It sits between existing scanners, source control, and SIEM/SOAR systems and adds a model-backed decision layer:
 
 1. **Pre-merge code guardrail** — review a unified diff, report security regressions, and suggest patches.

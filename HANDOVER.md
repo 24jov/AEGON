@@ -2,6 +2,7 @@
 
 **Last updated:** 2026-12-16
 **Project:** AEGON (formerly AEGIS)
+**GitHub:** <https://github.com/24jov/AEGON> (public, `main`)
 **Repository root:** the current workspace
 **Brand rule:** user-facing name is **AEGON**. Python package is `aegon`. Distribution name is `aegon-security-engine`. Console package is `aegon-security-console`.
 **Credit requirement:** every console footer must keep **“made by 24Jov”** linked to <https://github.com/24jov>.
@@ -272,6 +273,8 @@ Avoid reintroducing a sidebar, command palette, telemetry panels, or heavy dashb
 
 | Item | Value |
 |---|---|
+| GitHub | https://github.com/24jov/AEGON |
+| Default branch | `main` |
 | Brand | AEGON |
 | API package | `aegon` |
 | API module | `aegon.main:app` |
