@@ -1,0 +1,520 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "ChangedFile": {
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "maxLength": 1024,
+          "minLength": 1,
+          "title": "Path",
+          "type": "string"
+        },
+        "status": {
+          "default": "modified",
+          "enum": [
+            "added",
+            "modified",
+            "removed",
+            "renamed",
+            "copied",
+            "unknown"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "additions": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Additions"
+        },
+        "deletions": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Deletions"
+        },
+        "language": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Language"
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "title": "ChangedFile",
+      "type": "object"
+    },
+    "ContextSnippet": {
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "maxLength": 1024,
+          "minLength": 1,
+          "title": "Path",
+          "type": "string"
+        },
+        "content": {
+          "maxLength": 32000,
+          "minLength": 1,
+          "title": "Content",
+          "type": "string"
+        },
+        "start_line": {
+          "default": 1,
+          "minimum": 1,
+          "title": "Start Line",
+          "type": "integer"
+        },
+        "language": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Language"
+        }
+      },
+      "required": [
+        "path",
+        "content"
+      ],
+      "title": "ContextSnippet",
+      "type": "object"
+    },
+    "DependencyChange": {
+      "additionalProperties": false,
+      "properties": {
+        "ecosystem": {
+          "maxLength": 64,
+          "minLength": 1,
+          "title": "Ecosystem",
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 255,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "from_version": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "From Version"
+        },
+        "to_version": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "To Version"
+        },
+        "change_type": {
+          "default": "updated",
+          "enum": [
+            "added",
+            "removed",
+            "updated",
+            "unknown"
+          ],
+          "title": "Change Type",
+          "type": "string"
+        },
+        "manifest": {
+          "anyOf": [
+            {
+              "maxLength": 1024,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Manifest"
+        },
+        "advisory_ids": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 20,
+          "title": "Advisory Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "ecosystem",
+        "name"
+      ],
+      "title": "DependencyChange",
+      "type": "object"
+    },
+    "FindingCategory": {
+      "enum": [
+        "injection",
+        "authentication",
+        "authorization",
+        "secrets",
+        "cryptography",
+        "deserialization",
+        "xss",
+        "ssrf",
+        "path_traversal",
+        "race_condition",
+        "insecure_config",
+        "dependency",
+        "privacy",
+        "business_logic",
+        "other"
+      ],
+      "title": "FindingCategory",
+      "type": "string"
+    },
+    "PullRequestRef": {
+      "additionalProperties": false,
+      "properties": {
+        "number": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Number"
+        },
+        "title": {
+          "maxLength": 500,
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "description": {
+          "default": "",
+          "maxLength": 20000,
+          "title": "Description",
+          "type": "string"
+        },
+        "author": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Author"
+        },
+        "base_sha": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Base Sha"
+        },
+        "head_sha": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Head Sha"
+        },
+        "source_branch": {
+          "anyOf": [
+            {
+              "maxLength": 255,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Branch"
+        },
+        "target_branch": {
+          "anyOf": [
+            {
+              "maxLength": 255,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Target Branch"
+        }
+      },
+      "required": [
+        "title"
+      ],
+      "title": "PullRequestRef",
+      "type": "object"
+    },
+    "ReasoningEffort": {
+      "enum": [
+        "low",
+        "high",
+        "max"
+      ],
+      "title": "ReasoningEffort",
+      "type": "string"
+    },
+    "RepositoryRef": {
+      "additionalProperties": false,
+      "properties": {
+        "provider": {
+          "default": "github",
+          "enum": [
+            "github",
+            "gitlab",
+            "bitbucket",
+            "azure_devops",
+            "local"
+          ],
+          "title": "Provider",
+          "type": "string"
+        },
+        "owner": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Owner",
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "url": {
+          "anyOf": [
+            {
+              "maxLength": 2048,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Url"
+        },
+        "default_branch": {
+          "default": "main",
+          "maxLength": 255,
+          "title": "Default Branch",
+          "type": "string"
+        }
+      },
+      "required": [
+        "owner",
+        "name"
+      ],
+      "title": "RepositoryRef",
+      "type": "object"
+    },
+    "ReviewOptions": {
+      "additionalProperties": false,
+      "properties": {
+        "thinking": {
+          "$ref": "#/$defs/ThinkingMode",
+          "default": "enabled"
+        },
+        "reasoning_effort": {
+          "$ref": "#/$defs/ReasoningEffort",
+          "default": "high"
+        },
+        "include_patches": {
+          "default": true,
+          "title": "Include Patches",
+          "type": "boolean"
+        },
+        "min_severity": {
+          "$ref": "#/$defs/Severity",
+          "default": "info"
+        },
+        "focus_categories": {
+          "items": {
+            "$ref": "#/$defs/FindingCategory"
+          },
+          "maxItems": 20,
+          "title": "Focus Categories",
+          "type": "array"
+        },
+        "max_findings": {
+          "anyOf": [
+            {
+              "maximum": 200,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Max Findings"
+        },
+        "zdr": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Zdr"
+        }
+      },
+      "title": "ReviewOptions",
+      "type": "object"
+    },
+    "Severity": {
+      "enum": [
+        "info",
+        "low",
+        "medium",
+        "high",
+        "critical"
+      ],
+      "title": "Severity",
+      "type": "string"
+    },
+    "ThinkingMode": {
+      "enum": [
+        "auto",
+        "enabled",
+        "disabled"
+      ],
+      "title": "ThinkingMode",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "repository": {
+      "$ref": "#/$defs/RepositoryRef"
+    },
+    "pull_request": {
+      "$ref": "#/$defs/PullRequestRef"
+    },
+    "diff": {
+      "maxLength": 2000000,
+      "minLength": 1,
+      "title": "Diff",
+      "type": "string"
+    },
+    "changed_files": {
+      "items": {
+        "$ref": "#/$defs/ChangedFile"
+      },
+      "maxItems": 500,
+      "title": "Changed Files",
+      "type": "array"
+    },
+    "dependency_changes": {
+      "items": {
+        "$ref": "#/$defs/DependencyChange"
+      },
+      "maxItems": 500,
+      "title": "Dependency Changes",
+      "type": "array"
+    },
+    "context_snippets": {
+      "items": {
+        "$ref": "#/$defs/ContextSnippet"
+      },
+      "maxItems": 20,
+      "title": "Context Snippets",
+      "type": "array"
+    },
+    "policy_profile": {
+      "anyOf": [
+        {
+          "maxLength": 64,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Policy Profile"
+    },
+    "options": {
+      "$ref": "#/$defs/ReviewOptions"
+    }
+  },
+  "required": [
+    "repository",
+    "pull_request",
+    "diff"
+  ],
+  "title": "PRReviewRequest",
+  "type": "object"
+}

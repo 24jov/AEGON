@@ -1,0 +1,3614 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "AEGON Security Engine",
+    "description": "Multi-tenant AI security analysis API: pre-merge code guardrail, vulnerability triage, and alert correlation. Powered by the official DeepSeek API (deepseek-flash / DeepSeek-V4.1-Flash-1017).",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/healthz": {
+      "get": {
+        "tags": [
+          "Operations"
+        ],
+        "summary": "Liveness probe",
+        "operationId": "healthz_healthz_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Healthz Healthz Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/readyz": {
+      "get": {
+        "tags": [
+          "Operations"
+        ],
+        "summary": "Readiness probe",
+        "operationId": "readyz_readyz_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/me": {
+      "get": {
+        "tags": [
+          "Account"
+        ],
+        "summary": "Authenticated tenant and runtime",
+        "description": "Returns the tenant identity, plan, runtime mode, and available policy profiles.",
+        "operationId": "me_v1_me_get",
+        "parameters": [
+          {
+            "name": "X-DeepSeek-API-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Deepseek-Api-Key"
+            }
+          },
+          {
+            "name": "X-API-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/account/deepseek/verify": {
+      "post": {
+        "tags": [
+          "Account"
+        ],
+        "summary": "Verify a DeepSeek API key",
+        "description": "Validate a browser-supplied DeepSeek key against the official API using the Models endpoint. No inference tokens are spent; the key is not stored.",
+        "operationId": "verify_deepseek_key_v1_account_deepseek_verify_post",
+        "parameters": [
+          {
+            "name": "X-DeepSeek-API-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Deepseek-Api-Key"
+            }
+          },
+          {
+            "name": "X-API-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeepSeekKeyStatus"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/pr-review": {
+      "post": {
+        "tags": [
+          "Code Guardrail"
+        ],
+        "summary": "Pre-merge secure code review",
+        "description": "Analyze a unified diff for security regressions, prioritize findings, and return an optional suggested patch. The tenant merge policy is enforced server-side.",
+        "operationId": "review_pull_request_v1_pr_review_post",
+        "parameters": [
+          {
+            "name": "X-API-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "name": "X-DeepSeek-API-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Deepseek-Api-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PRReviewRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PRReviewResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/triage/finding": {
+      "post": {
+        "tags": [
+          "Vulnerability Triage"
+        ],
+        "summary": "Triage one scanner finding",
+        "description": "Filter false positives, assess exploitability and business impact, and return a prioritized remediation plan for a single scanner finding.",
+        "operationId": "triage_finding_v1_triage_finding_post",
+        "parameters": [
+          {
+            "name": "X-API-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "name": "X-DeepSeek-API-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Deepseek-Api-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TriageFindingRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TriageFindingResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/triage/sarif": {
+      "post": {
+        "tags": [
+          "Vulnerability Triage"
+        ],
+        "summary": "Triage SARIF 2.1.0 results",
+        "description": "Ingest a SARIF document, extract results, and triage up to the requested limit.",
+        "operationId": "triage_sarif_v1_triage_sarif_post",
+        "parameters": [
+          {
+            "name": "X-API-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "name": "X-DeepSeek-API-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Deepseek-Api-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SarifTriageRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SarifTriageResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/alerts/correlate": {
+      "post": {
+        "tags": [
+          "Alert Correlation"
+        ],
+        "summary": "Correlate SIEM/EDR alerts into an incident",
+        "description": "Group related signals, build a timeline, extract indicators, and recommend containment and investigation steps for a batch of alerts.",
+        "operationId": "correlate_alerts_v1_alerts_correlate_post",
+        "parameters": [
+          {
+            "name": "X-API-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "name": "X-DeepSeek-API-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Deepseek-Api-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CorrelateAlertsRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CorrelateAlertsResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/audit/events": {
+      "get": {
+        "tags": [
+          "Governance"
+        ],
+        "summary": "List tenant audit metadata",
+        "description": "Returns metadata-only audit events for the authenticated tenant, newest first.",
+        "operationId": "list_audit_events_v1_audit_events_get",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "X-API-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuditListResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AlertCluster": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^clu_[a-f0-9]{8}$",
+            "title": "Id"
+          },
+          "label": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Label"
+          },
+          "alert_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Alert Ids"
+          },
+          "rationale": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Rationale"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "label",
+          "alert_ids",
+          "rationale"
+        ],
+        "title": "AlertCluster"
+      },
+      "AlertIndicatorType": {
+        "type": "string",
+        "enum": [
+          "ipv4",
+          "ipv6",
+          "domain",
+          "url",
+          "file_hash",
+          "process",
+          "user",
+          "email",
+          "other"
+        ],
+        "title": "AlertIndicatorType"
+      },
+      "AuditEvent": {
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "title": "Request Id"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Timestamp"
+          },
+          "tenant_id": {
+            "type": "string",
+            "title": "Tenant Id"
+          },
+          "plan": {
+            "$ref": "#/components/schemas/Plan"
+          },
+          "endpoint": {
+            "type": "string",
+            "title": "Endpoint"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "verdict": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Verdict"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "findings_total": {
+            "type": "integer",
+            "title": "Findings Total",
+            "default": 0
+          },
+          "findings_blocking": {
+            "type": "integer",
+            "title": "Findings Blocking",
+            "default": 0
+          },
+          "redactions_total": {
+            "type": "integer",
+            "title": "Redactions Total",
+            "default": 0
+          },
+          "prompt_tokens": {
+            "type": "integer",
+            "title": "Prompt Tokens",
+            "default": 0
+          },
+          "completion_tokens": {
+            "type": "integer",
+            "title": "Completion Tokens",
+            "default": 0
+          },
+          "cache_hit_tokens": {
+            "type": "integer",
+            "title": "Cache Hit Tokens",
+            "default": 0
+          },
+          "upstream_cost_usd": {
+            "type": "number",
+            "title": "Upstream Cost Usd",
+            "default": 0.0
+          },
+          "zdr": {
+            "type": "boolean",
+            "title": "Zdr",
+            "default": false
+          },
+          "llm_mode": {
+            "type": "string",
+            "title": "Llm Mode"
+          },
+          "latency_ms": {
+            "type": "integer",
+            "title": "Latency Ms",
+            "default": 0
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "request_id",
+          "timestamp",
+          "tenant_id",
+          "plan",
+          "endpoint",
+          "status",
+          "llm_mode"
+        ],
+        "title": "AuditEvent",
+        "description": "Metadata-only audit record.\n\nDeliberately excludes request/response text, prompts, snippets and finding\nevidence so that audit logs remain useful under a zero-data-retention mode."
+      },
+      "AuditListResponse": {
+        "properties": {
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/AuditEvent"
+            },
+            "type": "array",
+            "title": "Events"
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Count"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "events",
+          "count"
+        ],
+        "title": "AuditListResponse"
+      },
+      "BusinessImpact": {
+        "properties": {
+          "score": {
+            "type": "number",
+            "maximum": 10.0,
+            "minimum": 0.0,
+            "title": "Score"
+          },
+          "data_sensitivity": {
+            "type": "string",
+            "enum": [
+              "public",
+              "internal",
+              "confidential",
+              "regulated",
+              "unknown"
+            ],
+            "title": "Data Sensitivity"
+          },
+          "blast_radius": {
+            "type": "string",
+            "enum": [
+              "single_asset",
+              "service",
+              "tenant",
+              "organization",
+              "unknown"
+            ],
+            "title": "Blast Radius"
+          },
+          "rationale": {
+            "type": "string",
+            "maxLength": 3000,
+            "minLength": 1,
+            "title": "Rationale"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "score",
+          "data_sensitivity",
+          "blast_radius",
+          "rationale"
+        ],
+        "title": "BusinessImpact"
+      },
+      "ChangedFile": {
+        "properties": {
+          "path": {
+            "type": "string",
+            "maxLength": 1024,
+            "minLength": 1,
+            "title": "Path"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "added",
+              "modified",
+              "removed",
+              "renamed",
+              "copied",
+              "unknown"
+            ],
+            "title": "Status",
+            "default": "modified"
+          },
+          "additions": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Additions"
+          },
+          "deletions": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deletions"
+          },
+          "language": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Language"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "path"
+        ],
+        "title": "ChangedFile"
+      },
+      "CodeContext": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "maxLength": 1024,
+            "minLength": 1,
+            "title": "File"
+          },
+          "content": {
+            "type": "string",
+            "maxLength": 32000,
+            "minLength": 1,
+            "title": "Content"
+          },
+          "start_line": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Start Line",
+            "default": 1
+          },
+          "language": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Language"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "file",
+          "content"
+        ],
+        "title": "CodeContext"
+      },
+      "ContainmentAction": {
+        "properties": {
+          "priority": {
+            "type": "integer",
+            "maximum": 10.0,
+            "minimum": 1.0,
+            "title": "Priority"
+          },
+          "action": {
+            "type": "string",
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Action"
+          },
+          "rationale": {
+            "type": "string",
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Rationale"
+          },
+          "reversible": {
+            "type": "boolean",
+            "title": "Reversible",
+            "default": true
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "priority",
+          "action",
+          "rationale"
+        ],
+        "title": "ContainmentAction"
+      },
+      "ContextSnippet": {
+        "properties": {
+          "path": {
+            "type": "string",
+            "maxLength": 1024,
+            "minLength": 1,
+            "title": "Path"
+          },
+          "content": {
+            "type": "string",
+            "maxLength": 32000,
+            "minLength": 1,
+            "title": "Content"
+          },
+          "start_line": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Start Line",
+            "default": 1
+          },
+          "language": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Language"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "path",
+          "content"
+        ],
+        "title": "ContextSnippet"
+      },
+      "CorrelateAlertsRequest": {
+        "properties": {
+          "alerts": {
+            "items": {
+              "$ref": "#/components/schemas/SecurityAlert"
+            },
+            "type": "array",
+            "maxItems": 500,
+            "minItems": 1,
+            "title": "Alerts"
+          },
+          "window_start": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Window Start"
+          },
+          "window_end": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Window End"
+          },
+          "environment": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Environment"
+          },
+          "context": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Context"
+          },
+          "policy_profile": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Policy Profile"
+          },
+          "options": {
+            "$ref": "#/components/schemas/CorrelationOptions"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "alerts"
+        ],
+        "title": "CorrelateAlertsRequest"
+      },
+      "CorrelateAlertsResponse": {
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "title": "Request Id"
+          },
+          "status": {
+            "type": "string",
+            "const": "completed",
+            "title": "Status",
+            "default": "completed"
+          },
+          "tenant": {
+            "$ref": "#/components/schemas/TenantSummary"
+          },
+          "incident_id": {
+            "type": "string",
+            "pattern": "^inc_[a-f0-9]{16}$",
+            "title": "Incident Id"
+          },
+          "assessment": {
+            "$ref": "#/components/schemas/CorrelationAssessment"
+          },
+          "signal_count": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Signal Count"
+          },
+          "window_start": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Window Start"
+          },
+          "window_end": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Window End"
+          },
+          "clusters": {
+            "items": {
+              "$ref": "#/components/schemas/AlertCluster"
+            },
+            "type": "array",
+            "title": "Clusters"
+          },
+          "timeline": {
+            "items": {
+              "$ref": "#/components/schemas/TimelineEvent"
+            },
+            "type": "array",
+            "title": "Timeline"
+          },
+          "indicators": {
+            "items": {
+              "$ref": "#/components/schemas/Indicator"
+            },
+            "type": "array",
+            "title": "Indicators"
+          },
+          "impacted_assets": {
+            "items": {
+              "$ref": "#/components/schemas/ImpactedAsset"
+            },
+            "type": "array",
+            "title": "Impacted Assets"
+          },
+          "mitre_techniques": {
+            "items": {
+              "$ref": "#/components/schemas/MitreTechnique"
+            },
+            "type": "array",
+            "title": "Mitre Techniques"
+          },
+          "containment_actions": {
+            "items": {
+              "$ref": "#/components/schemas/ContainmentAction"
+            },
+            "type": "array",
+            "title": "Containment Actions"
+          },
+          "investigation_steps": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "title": "Investigation Steps"
+          },
+          "false_positive_likelihood": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "False Positive Likelihood",
+            "default": 0.0
+          },
+          "analyst_notes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "title": "Analyst Notes"
+          },
+          "data_handling": {
+            "$ref": "#/components/schemas/DataHandling"
+          },
+          "usage": {
+            "$ref": "#/components/schemas/Usage"
+          },
+          "runtime": {
+            "$ref": "#/components/schemas/RuntimeInfo"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "request_id",
+          "tenant",
+          "incident_id",
+          "assessment",
+          "signal_count",
+          "data_handling",
+          "usage",
+          "runtime",
+          "created_at"
+        ],
+        "title": "CorrelateAlertsResponse"
+      },
+      "CorrelationAssessment": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Title"
+          },
+          "summary": {
+            "type": "string",
+            "maxLength": 6000,
+            "minLength": 1,
+            "title": "Summary"
+          },
+          "severity": {
+            "$ref": "#/components/schemas/Severity"
+          },
+          "confidence": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Confidence"
+          },
+          "risk_score": {
+            "type": "integer",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Risk Score"
+          },
+          "attack_stage": {
+            "type": "string",
+            "enum": [
+              "reconnaissance",
+              "initial_access",
+              "execution",
+              "persistence",
+              "privilege_escalation",
+              "defense_evasion",
+              "credential_access",
+              "discovery",
+              "lateral_movement",
+              "collection",
+              "command_and_control",
+              "exfiltration",
+              "impact",
+              "unknown"
+            ],
+            "title": "Attack Stage",
+            "default": "unknown"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "title",
+          "summary",
+          "severity",
+          "confidence",
+          "risk_score"
+        ],
+        "title": "CorrelationAssessment"
+      },
+      "CorrelationOptions": {
+        "properties": {
+          "thinking": {
+            "$ref": "#/components/schemas/ThinkingMode",
+            "default": "enabled"
+          },
+          "reasoning_effort": {
+            "$ref": "#/components/schemas/ReasoningEffort",
+            "default": "high"
+          },
+          "zdr": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Zdr"
+          },
+          "max_alerts": {
+            "type": "integer",
+            "maximum": 500.0,
+            "minimum": 1.0,
+            "title": "Max Alerts",
+            "default": 200
+          },
+          "include_raw": {
+            "type": "boolean",
+            "title": "Include Raw",
+            "default": true
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "CorrelationOptions"
+      },
+      "DataHandling": {
+        "properties": {
+          "zdr": {
+            "type": "boolean",
+            "title": "Zdr",
+            "default": false
+          },
+          "payload_persisted": {
+            "type": "boolean",
+            "title": "Payload Persisted",
+            "default": false
+          },
+          "sanitized_before_upstream": {
+            "type": "boolean",
+            "title": "Sanitized Before Upstream",
+            "default": true
+          },
+          "upstream_cache_isolation": {
+            "type": "string",
+            "enum": [
+              "tenant",
+              "per_request"
+            ],
+            "title": "Upstream Cache Isolation",
+            "default": "tenant"
+          },
+          "redactions": {
+            "$ref": "#/components/schemas/RedactionSummary"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "redactions"
+        ],
+        "title": "DataHandling"
+      },
+      "DeepSeekKeyStatus": {
+        "properties": {
+          "valid": {
+            "type": "boolean",
+            "title": "Valid",
+            "default": true
+          },
+          "model": {
+            "type": "string",
+            "title": "Model",
+            "default": "deepseek-flash"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "DeepSeekKeyStatus"
+      },
+      "DependencyChange": {
+        "properties": {
+          "ecosystem": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Ecosystem"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 255,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "from_version": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "From Version"
+          },
+          "to_version": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "To Version"
+          },
+          "change_type": {
+            "type": "string",
+            "enum": [
+              "added",
+              "removed",
+              "updated",
+              "unknown"
+            ],
+            "title": "Change Type",
+            "default": "updated"
+          },
+          "manifest": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 1024
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Manifest"
+          },
+          "advisory_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "title": "Advisory Ids"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ecosystem",
+          "name"
+        ],
+        "title": "DependencyChange"
+      },
+      "Exploitability": {
+        "properties": {
+          "score": {
+            "type": "number",
+            "maximum": 10.0,
+            "minimum": 0.0,
+            "title": "Score"
+          },
+          "reachability": {
+            "type": "string",
+            "enum": [
+              "reachable",
+              "conditional",
+              "unreachable",
+              "unknown"
+            ],
+            "title": "Reachability"
+          },
+          "attack_vector": {
+            "type": "string",
+            "enum": [
+              "network",
+              "adjacent",
+              "local",
+              "physical",
+              "unknown"
+            ],
+            "title": "Attack Vector"
+          },
+          "privileges_required": {
+            "type": "string",
+            "enum": [
+              "none",
+              "low",
+              "high",
+              "unknown"
+            ],
+            "title": "Privileges Required"
+          },
+          "user_interaction": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "User Interaction"
+          },
+          "factors": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 12,
+            "title": "Factors"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "score",
+          "reachability",
+          "attack_vector",
+          "privileges_required"
+        ],
+        "title": "Exploitability"
+      },
+      "Finding": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^fnd_[a-f0-9]{16}$",
+            "title": "Id"
+          },
+          "category": {
+            "$ref": "#/components/schemas/FindingCategory"
+          },
+          "severity": {
+            "$ref": "#/components/schemas/Severity"
+          },
+          "confidence": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Confidence"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Title"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Description"
+          },
+          "impact": {
+            "type": "string",
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Impact"
+          },
+          "evidence": {
+            "type": "string",
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Evidence"
+          },
+          "location": {
+            "$ref": "#/components/schemas/FindingLocation"
+          },
+          "remediation": {
+            "$ref": "#/components/schemas/Remediation"
+          },
+          "references": {
+            "items": {
+              "$ref": "#/components/schemas/FindingReference"
+            },
+            "type": "array",
+            "maxItems": 10,
+            "title": "References"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "title": "Tags"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "category",
+          "severity",
+          "confidence",
+          "title",
+          "description",
+          "impact",
+          "evidence",
+          "location",
+          "remediation"
+        ],
+        "title": "Finding"
+      },
+      "FindingCategory": {
+        "type": "string",
+        "enum": [
+          "injection",
+          "authentication",
+          "authorization",
+          "secrets",
+          "cryptography",
+          "deserialization",
+          "xss",
+          "ssrf",
+          "path_traversal",
+          "race_condition",
+          "insecure_config",
+          "dependency",
+          "privacy",
+          "business_logic",
+          "other"
+        ],
+        "title": "FindingCategory"
+      },
+      "FindingLocation": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "maxLength": 1024,
+            "minLength": 1,
+            "title": "File"
+          },
+          "start_line": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Start Line"
+          },
+          "end_line": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Line"
+          },
+          "hunk": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hunk"
+          },
+          "verified_against_diff": {
+            "type": "boolean",
+            "title": "Verified Against Diff",
+            "default": true
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "file",
+          "start_line"
+        ],
+        "title": "FindingLocation"
+      },
+      "FindingReference": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "cwe",
+              "owasp",
+              "cve",
+              "advisory",
+              "url"
+            ],
+            "title": "Kind",
+            "default": "url"
+          },
+          "id": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Id"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2048
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "title": "FindingReference"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "ImpactedAsset": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "host",
+              "identity",
+              "service",
+              "data",
+              "network",
+              "unknown"
+            ],
+            "title": "Type"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 512,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "impact": {
+            "type": "string",
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Impact"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type",
+          "name",
+          "impact"
+        ],
+        "title": "ImpactedAsset"
+      },
+      "Indicator": {
+        "properties": {
+          "type": {
+            "$ref": "#/components/schemas/AlertIndicatorType"
+          },
+          "value": {
+            "type": "string",
+            "maxLength": 2048,
+            "minLength": 1,
+            "title": "Value"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "malicious",
+              "suspicious",
+              "benign",
+              "unknown"
+            ],
+            "title": "Role",
+            "default": "unknown"
+          },
+          "context": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 1000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Context"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type",
+          "value"
+        ],
+        "title": "Indicator"
+      },
+      "MeResponse": {
+        "properties": {
+          "tenant": {
+            "$ref": "#/components/schemas/TenantSummary"
+          },
+          "provider": {
+            "type": "string",
+            "const": "deepseek",
+            "title": "Provider",
+            "default": "deepseek"
+          },
+          "model": {
+            "type": "string",
+            "title": "Model",
+            "default": "deepseek-flash"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "live",
+              "mock"
+            ],
+            "title": "Mode"
+          },
+          "base_url": {
+            "type": "string",
+            "title": "Base Url"
+          },
+          "zdr_default": {
+            "type": "boolean",
+            "title": "Zdr Default"
+          },
+          "rate_limit_rpm": {
+            "type": "integer",
+            "title": "Rate Limit Rpm"
+          },
+          "policy_profiles": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Policy Profiles"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "tenant",
+          "mode",
+          "base_url",
+          "zdr_default",
+          "rate_limit_rpm",
+          "policy_profiles"
+        ],
+        "title": "MeResponse"
+      },
+      "MitreTechnique": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^T\\d{4}(?:\\.\\d{3})?$",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "MitreTechnique"
+      },
+      "PRReviewRequest": {
+        "properties": {
+          "repository": {
+            "$ref": "#/components/schemas/RepositoryRef"
+          },
+          "pull_request": {
+            "$ref": "#/components/schemas/PullRequestRef"
+          },
+          "diff": {
+            "type": "string",
+            "maxLength": 2000000,
+            "minLength": 1,
+            "title": "Diff"
+          },
+          "changed_files": {
+            "items": {
+              "$ref": "#/components/schemas/ChangedFile"
+            },
+            "type": "array",
+            "maxItems": 500,
+            "title": "Changed Files"
+          },
+          "dependency_changes": {
+            "items": {
+              "$ref": "#/components/schemas/DependencyChange"
+            },
+            "type": "array",
+            "maxItems": 500,
+            "title": "Dependency Changes"
+          },
+          "context_snippets": {
+            "items": {
+              "$ref": "#/components/schemas/ContextSnippet"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "title": "Context Snippets"
+          },
+          "policy_profile": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Policy Profile"
+          },
+          "options": {
+            "$ref": "#/components/schemas/ReviewOptions"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "repository",
+          "pull_request",
+          "diff"
+        ],
+        "title": "PRReviewRequest"
+      },
+      "PRReviewResponse": {
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "title": "Request Id"
+          },
+          "status": {
+            "type": "string",
+            "const": "completed",
+            "title": "Status",
+            "default": "completed"
+          },
+          "tenant": {
+            "$ref": "#/components/schemas/TenantSummary"
+          },
+          "verdict": {
+            "$ref": "#/components/schemas/Verdict"
+          },
+          "risk_score": {
+            "type": "integer",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Risk Score"
+          },
+          "summary": {
+            "type": "string",
+            "maxLength": 6000,
+            "title": "Summary"
+          },
+          "findings": {
+            "items": {
+              "$ref": "#/components/schemas/Finding"
+            },
+            "type": "array",
+            "title": "Findings"
+          },
+          "counts": {
+            "$ref": "#/components/schemas/SeverityCounts"
+          },
+          "blocking_finding_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Blocking Finding Ids"
+          },
+          "policy": {
+            "$ref": "#/components/schemas/PolicySummary"
+          },
+          "stats": {
+            "$ref": "#/components/schemas/ReviewStats"
+          },
+          "data_handling": {
+            "$ref": "#/components/schemas/DataHandling"
+          },
+          "usage": {
+            "$ref": "#/components/schemas/Usage"
+          },
+          "runtime": {
+            "$ref": "#/components/schemas/RuntimeInfo"
+          },
+          "review_notes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "title": "Review Notes"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "request_id",
+          "tenant",
+          "verdict",
+          "risk_score",
+          "summary",
+          "counts",
+          "policy",
+          "stats",
+          "data_handling",
+          "usage",
+          "runtime",
+          "created_at"
+        ],
+        "title": "PRReviewResponse"
+      },
+      "Plan": {
+        "type": "string",
+        "enum": [
+          "developer",
+          "team",
+          "enterprise",
+          "government"
+        ],
+        "title": "Plan"
+      },
+      "PolicySummary": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "block_on": {
+            "items": {
+              "$ref": "#/components/schemas/Severity"
+            },
+            "type": "array",
+            "title": "Block On"
+          },
+          "warn_on": {
+            "items": {
+              "$ref": "#/components/schemas/Severity"
+            },
+            "type": "array",
+            "title": "Warn On"
+          },
+          "min_confidence": {
+            "type": "number",
+            "title": "Min Confidence"
+          },
+          "ignored_categories": {
+            "items": {
+              "$ref": "#/components/schemas/FindingCategory"
+            },
+            "type": "array",
+            "title": "Ignored Categories"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "block_on",
+          "warn_on",
+          "min_confidence",
+          "ignored_categories"
+        ],
+        "title": "PolicySummary"
+      },
+      "PricingRateCard": {
+        "properties": {
+          "currency": {
+            "type": "string",
+            "const": "USD",
+            "title": "Currency",
+            "default": "USD"
+          },
+          "period": {
+            "type": "string",
+            "enum": [
+              "peak",
+              "offpeak"
+            ],
+            "title": "Period"
+          },
+          "cache_hit_usd_per_mtok": {
+            "type": "number",
+            "title": "Cache Hit Usd Per Mtok"
+          },
+          "cache_miss_usd_per_mtok": {
+            "type": "number",
+            "title": "Cache Miss Usd Per Mtok"
+          },
+          "output_usd_per_mtok": {
+            "type": "number",
+            "title": "Output Usd Per Mtok"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "period",
+          "cache_hit_usd_per_mtok",
+          "cache_miss_usd_per_mtok",
+          "output_usd_per_mtok"
+        ],
+        "title": "PricingRateCard"
+      },
+      "Priority": {
+        "type": "string",
+        "enum": [
+          "P0",
+          "P1",
+          "P2",
+          "P3",
+          "P4"
+        ],
+        "title": "Priority"
+      },
+      "PullRequestRef": {
+        "properties": {
+          "number": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Number"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Title"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 20000,
+            "title": "Description",
+            "default": ""
+          },
+          "author": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Author"
+          },
+          "base_sha": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Base Sha"
+          },
+          "head_sha": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Head Sha"
+          },
+          "source_branch": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 255
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Branch"
+          },
+          "target_branch": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 255
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Branch"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "title"
+        ],
+        "title": "PullRequestRef"
+      },
+      "ReasoningEffort": {
+        "type": "string",
+        "enum": [
+          "low",
+          "high",
+          "max"
+        ],
+        "title": "ReasoningEffort"
+      },
+      "RedactionSummary": {
+        "properties": {
+          "total": {
+            "type": "integer",
+            "title": "Total",
+            "default": 0
+          },
+          "by_type": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "By Type"
+          },
+          "restored_in_response": {
+            "type": "boolean",
+            "title": "Restored In Response",
+            "default": true
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "RedactionSummary"
+      },
+      "Remediation": {
+        "properties": {
+          "summary": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Summary"
+          },
+          "steps": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 10,
+            "title": "Steps"
+          },
+          "verification": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verification"
+          },
+          "patch": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SuggestedPatch"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "summary"
+        ],
+        "title": "Remediation"
+      },
+      "RepositoryRef": {
+        "properties": {
+          "provider": {
+            "type": "string",
+            "enum": [
+              "github",
+              "gitlab",
+              "bitbucket",
+              "azure_devops",
+              "local"
+            ],
+            "title": "Provider",
+            "default": "github"
+          },
+          "owner": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Owner"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2048
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          },
+          "default_branch": {
+            "type": "string",
+            "maxLength": 255,
+            "title": "Default Branch",
+            "default": "main"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "owner",
+          "name"
+        ],
+        "title": "RepositoryRef"
+      },
+      "ReviewOptions": {
+        "properties": {
+          "thinking": {
+            "$ref": "#/components/schemas/ThinkingMode",
+            "default": "enabled"
+          },
+          "reasoning_effort": {
+            "$ref": "#/components/schemas/ReasoningEffort",
+            "default": "high"
+          },
+          "include_patches": {
+            "type": "boolean",
+            "title": "Include Patches",
+            "default": true
+          },
+          "min_severity": {
+            "$ref": "#/components/schemas/Severity",
+            "default": "info"
+          },
+          "focus_categories": {
+            "items": {
+              "$ref": "#/components/schemas/FindingCategory"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "title": "Focus Categories"
+          },
+          "max_findings": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 200.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Findings"
+          },
+          "zdr": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Zdr"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "ReviewOptions"
+      },
+      "ReviewStats": {
+        "properties": {
+          "files_changed": {
+            "type": "integer",
+            "title": "Files Changed",
+            "default": 0
+          },
+          "files_analyzed": {
+            "type": "integer",
+            "title": "Files Analyzed",
+            "default": 0
+          },
+          "files_omitted": {
+            "type": "integer",
+            "title": "Files Omitted",
+            "default": 0
+          },
+          "hunks_analyzed": {
+            "type": "integer",
+            "title": "Hunks Analyzed",
+            "default": 0
+          },
+          "diff_chars_sent": {
+            "type": "integer",
+            "title": "Diff Chars Sent",
+            "default": 0
+          },
+          "diff_truncated": {
+            "type": "boolean",
+            "title": "Diff Truncated",
+            "default": false
+          },
+          "findings_before_filter": {
+            "type": "integer",
+            "title": "Findings Before Filter",
+            "default": 0
+          },
+          "findings_suppressed": {
+            "type": "integer",
+            "title": "Findings Suppressed",
+            "default": 0
+          },
+          "invalid_locations_dropped": {
+            "type": "integer",
+            "title": "Invalid Locations Dropped",
+            "default": 0
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "ReviewStats"
+      },
+      "RuntimeInfo": {
+        "properties": {
+          "provider": {
+            "type": "string",
+            "const": "deepseek",
+            "title": "Provider",
+            "default": "deepseek"
+          },
+          "base_url": {
+            "type": "string",
+            "title": "Base Url",
+            "default": "https://api.deepseek.com"
+          },
+          "model": {
+            "type": "string",
+            "title": "Model",
+            "default": "deepseek-flash"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "live",
+              "mock"
+            ],
+            "title": "Mode"
+          },
+          "thinking": {
+            "type": "boolean",
+            "title": "Thinking"
+          },
+          "reasoning_effort": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReasoningEffort"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "latency_ms": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Latency Ms"
+          },
+          "prompt_version": {
+            "type": "string",
+            "title": "Prompt Version"
+          },
+          "upstream_request_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Upstream Request Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "mode",
+          "thinking",
+          "latency_ms",
+          "prompt_version"
+        ],
+        "title": "RuntimeInfo"
+      },
+      "SarifTriageOptions": {
+        "properties": {
+          "thinking": {
+            "$ref": "#/components/schemas/ThinkingMode",
+            "default": "disabled"
+          },
+          "reasoning_effort": {
+            "$ref": "#/components/schemas/ReasoningEffort",
+            "default": "low"
+          },
+          "include_patch": {
+            "type": "boolean",
+            "title": "Include Patch",
+            "default": true
+          },
+          "zdr": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Zdr"
+          },
+          "max_results": {
+            "type": "integer",
+            "maximum": 100.0,
+            "minimum": 1.0,
+            "title": "Max Results",
+            "default": 25
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "SarifTriageOptions"
+      },
+      "SarifTriageRequest": {
+        "properties": {
+          "repository": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RepositoryRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "revision": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revision"
+          },
+          "sarif": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Sarif"
+          },
+          "code_context": {
+            "items": {
+              "$ref": "#/components/schemas/CodeContext"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "title": "Code Context"
+          },
+          "policy_profile": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Policy Profile"
+          },
+          "options": {
+            "$ref": "#/components/schemas/SarifTriageOptions"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "sarif"
+        ],
+        "title": "SarifTriageRequest"
+      },
+      "SarifTriageResponse": {
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "title": "Request Id"
+          },
+          "status": {
+            "type": "string",
+            "const": "completed",
+            "title": "Status",
+            "default": "completed"
+          },
+          "tenant": {
+            "$ref": "#/components/schemas/TenantSummary"
+          },
+          "total_results": {
+            "type": "integer",
+            "title": "Total Results"
+          },
+          "triaged_results": {
+            "type": "integer",
+            "title": "Triaged Results"
+          },
+          "skipped_results": {
+            "type": "integer",
+            "title": "Skipped Results"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/TriageFindingResponse"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "data_handling": {
+            "$ref": "#/components/schemas/DataHandling"
+          },
+          "usage": {
+            "$ref": "#/components/schemas/Usage"
+          },
+          "runtime": {
+            "$ref": "#/components/schemas/RuntimeInfo"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "request_id",
+          "tenant",
+          "total_results",
+          "triaged_results",
+          "skipped_results",
+          "items",
+          "data_handling",
+          "usage",
+          "runtime",
+          "created_at"
+        ],
+        "title": "SarifTriageResponse"
+      },
+      "ScannerFinding": {
+        "properties": {
+          "scanner": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Scanner",
+            "examples": [
+              "semgrep"
+            ]
+          },
+          "rule_id": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Rule Id",
+            "examples": [
+              "python.lang.security.audit.subprocess-shell-true"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Title"
+          },
+          "message": {
+            "type": "string",
+            "maxLength": 8000,
+            "minLength": 1,
+            "title": "Message"
+          },
+          "severity": {
+            "$ref": "#/components/schemas/Severity"
+          },
+          "file": {
+            "type": "string",
+            "maxLength": 1024,
+            "minLength": 1,
+            "title": "File"
+          },
+          "start_line": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Start Line"
+          },
+          "end_line": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Line"
+          },
+          "snippet": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 16000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Snippet"
+          },
+          "cwe": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 32
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cwe"
+          },
+          "cve": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 32
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cve"
+          },
+          "code_flow": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 50,
+            "title": "Code Flow"
+          },
+          "references": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "title": "References"
+          },
+          "properties": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Properties"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "scanner",
+          "rule_id",
+          "title",
+          "message",
+          "severity",
+          "file",
+          "start_line"
+        ],
+        "title": "ScannerFinding"
+      },
+      "SecurityAlert": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Id"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Timestamp"
+          },
+          "source": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Source",
+            "examples": [
+              "edr",
+              "siem",
+              "cloudtrail"
+            ]
+          },
+          "product": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Product"
+          },
+          "rule_name": {
+            "type": "string",
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Rule Name"
+          },
+          "severity": {
+            "$ref": "#/components/schemas/Severity"
+          },
+          "message": {
+            "type": "string",
+            "maxLength": 8000,
+            "minLength": 1,
+            "title": "Message"
+          },
+          "actor": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 300
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actor"
+          },
+          "source_ip": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Ip"
+          },
+          "destination_ip": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Destination Ip"
+          },
+          "host": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 255
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Host"
+          },
+          "user": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 255
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "User"
+          },
+          "process": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 512
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Process"
+          },
+          "file_hash": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "File Hash"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2048
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          },
+          "domain": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 255
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Domain"
+          },
+          "labels": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Labels"
+          },
+          "raw": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Raw"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "timestamp",
+          "source",
+          "rule_name",
+          "severity",
+          "message"
+        ],
+        "title": "SecurityAlert"
+      },
+      "Severity": {
+        "type": "string",
+        "enum": [
+          "info",
+          "low",
+          "medium",
+          "high",
+          "critical"
+        ],
+        "title": "Severity"
+      },
+      "SeverityCounts": {
+        "properties": {
+          "critical": {
+            "type": "integer",
+            "title": "Critical",
+            "default": 0
+          },
+          "high": {
+            "type": "integer",
+            "title": "High",
+            "default": 0
+          },
+          "medium": {
+            "type": "integer",
+            "title": "Medium",
+            "default": 0
+          },
+          "low": {
+            "type": "integer",
+            "title": "Low",
+            "default": 0
+          },
+          "info": {
+            "type": "integer",
+            "title": "Info",
+            "default": 0
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "SeverityCounts"
+      },
+      "SuggestedPatch": {
+        "properties": {
+          "format": {
+            "type": "string",
+            "const": "unified_diff",
+            "title": "Format",
+            "default": "unified_diff"
+          },
+          "diff": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Diff"
+          },
+          "applies_to": {
+            "type": "string",
+            "const": "head",
+            "title": "Applies To",
+            "default": "head"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "diff"
+        ],
+        "title": "SuggestedPatch"
+      },
+      "TenantSummary": {
+        "properties": {
+          "tenant_id": {
+            "type": "string",
+            "title": "Tenant Id"
+          },
+          "plan": {
+            "$ref": "#/components/schemas/Plan"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "tenant_id",
+          "plan"
+        ],
+        "title": "TenantSummary"
+      },
+      "ThinkingMode": {
+        "type": "string",
+        "enum": [
+          "auto",
+          "enabled",
+          "disabled"
+        ],
+        "title": "ThinkingMode"
+      },
+      "TimelineEvent": {
+        "properties": {
+          "timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Timestamp"
+          },
+          "event": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Event"
+          },
+          "alert_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Alert Ids"
+          },
+          "significance": {
+            "type": "string",
+            "enum": [
+              "low",
+              "medium",
+              "high",
+              "critical"
+            ],
+            "title": "Significance",
+            "default": "medium"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "timestamp",
+          "event"
+        ],
+        "title": "TimelineEvent"
+      },
+      "TriageAssessment": {
+        "properties": {
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "true_positive",
+              "false_positive",
+              "needs_investigation"
+            ],
+            "title": "Outcome"
+          },
+          "confidence": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Confidence"
+          },
+          "summary": {
+            "type": "string",
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Summary"
+          },
+          "false_positive_reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "False Positive Reason"
+          },
+          "severity": {
+            "$ref": "#/components/schemas/Severity"
+          },
+          "priority": {
+            "$ref": "#/components/schemas/Priority"
+          },
+          "risk_score": {
+            "type": "integer",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Risk Score"
+          },
+          "exploitability": {
+            "$ref": "#/components/schemas/Exploitability"
+          },
+          "business_impact": {
+            "$ref": "#/components/schemas/BusinessImpact"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "outcome",
+          "confidence",
+          "summary",
+          "severity",
+          "priority",
+          "risk_score",
+          "exploitability",
+          "business_impact"
+        ],
+        "title": "TriageAssessment"
+      },
+      "TriageFindingRequest": {
+        "properties": {
+          "repository": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RepositoryRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "revision": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revision"
+          },
+          "finding": {
+            "$ref": "#/components/schemas/ScannerFinding"
+          },
+          "code_context": {
+            "items": {
+              "$ref": "#/components/schemas/CodeContext"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "title": "Code Context"
+          },
+          "policy_profile": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Policy Profile"
+          },
+          "options": {
+            "$ref": "#/components/schemas/TriageOptions"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "finding"
+        ],
+        "title": "TriageFindingRequest"
+      },
+      "TriageFindingResponse": {
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "title": "Request Id"
+          },
+          "status": {
+            "type": "string",
+            "const": "completed",
+            "title": "Status",
+            "default": "completed"
+          },
+          "tenant": {
+            "$ref": "#/components/schemas/TenantSummary"
+          },
+          "finding_id": {
+            "type": "string",
+            "pattern": "^tri_[a-f0-9]{16}$",
+            "title": "Finding Id"
+          },
+          "scanner": {
+            "type": "string",
+            "title": "Scanner"
+          },
+          "scanner_rule_id": {
+            "type": "string",
+            "title": "Scanner Rule Id"
+          },
+          "assessment": {
+            "$ref": "#/components/schemas/TriageAssessment"
+          },
+          "evidence": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "title": "Evidence"
+          },
+          "remediation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Remediation"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "investigation_steps": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 12,
+            "title": "Investigation Steps"
+          },
+          "references": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "title": "References"
+          },
+          "policy": {
+            "$ref": "#/components/schemas/PolicySummary"
+          },
+          "data_handling": {
+            "$ref": "#/components/schemas/DataHandling"
+          },
+          "usage": {
+            "$ref": "#/components/schemas/Usage"
+          },
+          "runtime": {
+            "$ref": "#/components/schemas/RuntimeInfo"
+          },
+          "triage_notes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 12,
+            "title": "Triage Notes"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "request_id",
+          "tenant",
+          "finding_id",
+          "scanner",
+          "scanner_rule_id",
+          "assessment",
+          "policy",
+          "data_handling",
+          "usage",
+          "runtime",
+          "created_at"
+        ],
+        "title": "TriageFindingResponse"
+      },
+      "TriageOptions": {
+        "properties": {
+          "thinking": {
+            "$ref": "#/components/schemas/ThinkingMode",
+            "default": "disabled"
+          },
+          "reasoning_effort": {
+            "$ref": "#/components/schemas/ReasoningEffort",
+            "default": "low"
+          },
+          "include_patch": {
+            "type": "boolean",
+            "title": "Include Patch",
+            "default": true
+          },
+          "zdr": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Zdr"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "TriageOptions"
+      },
+      "Usage": {
+        "properties": {
+          "prompt_tokens": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Prompt Tokens",
+            "default": 0
+          },
+          "completion_tokens": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Completion Tokens",
+            "default": 0
+          },
+          "total_tokens": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Total Tokens",
+            "default": 0
+          },
+          "cache_hit_tokens": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Cache Hit Tokens",
+            "default": 0
+          },
+          "cache_miss_tokens": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Cache Miss Tokens",
+            "default": 0
+          },
+          "reasoning_tokens": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Reasoning Tokens",
+            "default": 0
+          },
+          "credits": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Credits",
+            "default": 0.0
+          },
+          "upstream_cost_usd": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Upstream Cost Usd",
+            "default": 0.0
+          },
+          "rate_card": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PricingRateCard"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "Usage"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "Verdict": {
+        "type": "string",
+        "enum": [
+          "pass",
+          "warn",
+          "block"
+        ],
+        "title": "Verdict"
+      }
+    }
+  }
+}

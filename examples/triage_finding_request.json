@@ -1,0 +1,40 @@
+{
+  "repository": {
+    "provider": "github",
+    "owner": "acme-security",
+    "name": "payments-api",
+    "default_branch": "main"
+  },
+  "revision": "9b7d11e",
+  "finding": {
+    "scanner": "semgrep",
+    "rule_id": "python.lang.security.audit.subprocess-shell-true",
+    "title": "subprocess call with shell=True",
+    "message": "User-controlled username is concatenated into a shell command.",
+    "severity": "high",
+    "file": "app/auth.py",
+    "start_line": 9,
+    "end_line": 9,
+    "snippet": "result = subprocess.run(\"id \" + username, shell=True, capture_output=True)",
+    "cwe": "CWE-78",
+    "properties": {
+      "confidence": "HIGH",
+      "scanner_version": "1.95.0"
+    }
+  },
+  "code_context": [
+    {
+      "file": "app/auth.py",
+      "start_line": 8,
+      "language": "python",
+      "content": "def login(username: str):\n    result = subprocess.run(\"id \" + username, shell=True, capture_output=True)\n    return result.returncode == 0"
+    }
+  ],
+  "policy_profile": "default",
+  "options": {
+    "thinking": "disabled",
+    "reasoning_effort": "low",
+    "include_patch": true,
+    "zdr": false
+  }
+}

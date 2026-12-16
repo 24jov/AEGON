@@ -1,0 +1,791 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "DataHandling": {
+      "additionalProperties": false,
+      "properties": {
+        "zdr": {
+          "default": false,
+          "title": "Zdr",
+          "type": "boolean"
+        },
+        "payload_persisted": {
+          "default": false,
+          "title": "Payload Persisted",
+          "type": "boolean"
+        },
+        "sanitized_before_upstream": {
+          "default": true,
+          "title": "Sanitized Before Upstream",
+          "type": "boolean"
+        },
+        "upstream_cache_isolation": {
+          "default": "tenant",
+          "enum": [
+            "tenant",
+            "per_request"
+          ],
+          "title": "Upstream Cache Isolation",
+          "type": "string"
+        },
+        "redactions": {
+          "$ref": "#/$defs/RedactionSummary"
+        }
+      },
+      "required": [
+        "redactions"
+      ],
+      "title": "DataHandling",
+      "type": "object"
+    },
+    "Finding": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^fnd_[a-f0-9]{16}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "category": {
+          "$ref": "#/$defs/FindingCategory"
+        },
+        "severity": {
+          "$ref": "#/$defs/Severity"
+        },
+        "confidence": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Confidence",
+          "type": "number"
+        },
+        "title": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "description": {
+          "maxLength": 4000,
+          "minLength": 1,
+          "title": "Description",
+          "type": "string"
+        },
+        "impact": {
+          "maxLength": 4000,
+          "minLength": 1,
+          "title": "Impact",
+          "type": "string"
+        },
+        "evidence": {
+          "maxLength": 4000,
+          "minLength": 1,
+          "title": "Evidence",
+          "type": "string"
+        },
+        "location": {
+          "$ref": "#/$defs/FindingLocation"
+        },
+        "remediation": {
+          "$ref": "#/$defs/Remediation"
+        },
+        "references": {
+          "items": {
+            "$ref": "#/$defs/FindingReference"
+          },
+          "maxItems": 10,
+          "title": "References",
+          "type": "array"
+        },
+        "tags": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 20,
+          "title": "Tags",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "category",
+        "severity",
+        "confidence",
+        "title",
+        "description",
+        "impact",
+        "evidence",
+        "location",
+        "remediation"
+      ],
+      "title": "Finding",
+      "type": "object"
+    },
+    "FindingCategory": {
+      "enum": [
+        "injection",
+        "authentication",
+        "authorization",
+        "secrets",
+        "cryptography",
+        "deserialization",
+        "xss",
+        "ssrf",
+        "path_traversal",
+        "race_condition",
+        "insecure_config",
+        "dependency",
+        "privacy",
+        "business_logic",
+        "other"
+      ],
+      "title": "FindingCategory",
+      "type": "string"
+    },
+    "FindingLocation": {
+      "additionalProperties": false,
+      "properties": {
+        "file": {
+          "maxLength": 1024,
+          "minLength": 1,
+          "title": "File",
+          "type": "string"
+        },
+        "start_line": {
+          "minimum": 1,
+          "title": "Start Line",
+          "type": "integer"
+        },
+        "end_line": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "End Line"
+        },
+        "hunk": {
+          "anyOf": [
+            {
+              "maxLength": 500,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Hunk"
+        },
+        "verified_against_diff": {
+          "default": true,
+          "title": "Verified Against Diff",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "file",
+        "start_line"
+      ],
+      "title": "FindingLocation",
+      "type": "object"
+    },
+    "FindingReference": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "default": "url",
+          "enum": [
+            "cwe",
+            "owasp",
+            "cve",
+            "advisory",
+            "url"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "id": {
+          "maxLength": 100,
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "url": {
+          "anyOf": [
+            {
+              "maxLength": 2048,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Url"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "title": "FindingReference",
+      "type": "object"
+    },
+    "Plan": {
+      "enum": [
+        "developer",
+        "team",
+        "enterprise",
+        "government"
+      ],
+      "title": "Plan",
+      "type": "string"
+    },
+    "PolicySummary": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "block_on": {
+          "items": {
+            "$ref": "#/$defs/Severity"
+          },
+          "title": "Block On",
+          "type": "array"
+        },
+        "warn_on": {
+          "items": {
+            "$ref": "#/$defs/Severity"
+          },
+          "title": "Warn On",
+          "type": "array"
+        },
+        "min_confidence": {
+          "title": "Min Confidence",
+          "type": "number"
+        },
+        "ignored_categories": {
+          "items": {
+            "$ref": "#/$defs/FindingCategory"
+          },
+          "title": "Ignored Categories",
+          "type": "array"
+        }
+      },
+      "required": [
+        "name",
+        "block_on",
+        "warn_on",
+        "min_confidence",
+        "ignored_categories"
+      ],
+      "title": "PolicySummary",
+      "type": "object"
+    },
+    "PricingRateCard": {
+      "additionalProperties": false,
+      "properties": {
+        "currency": {
+          "const": "USD",
+          "default": "USD",
+          "title": "Currency",
+          "type": "string"
+        },
+        "period": {
+          "enum": [
+            "peak",
+            "offpeak"
+          ],
+          "title": "Period",
+          "type": "string"
+        },
+        "cache_hit_usd_per_mtok": {
+          "title": "Cache Hit Usd Per Mtok",
+          "type": "number"
+        },
+        "cache_miss_usd_per_mtok": {
+          "title": "Cache Miss Usd Per Mtok",
+          "type": "number"
+        },
+        "output_usd_per_mtok": {
+          "title": "Output Usd Per Mtok",
+          "type": "number"
+        }
+      },
+      "required": [
+        "period",
+        "cache_hit_usd_per_mtok",
+        "cache_miss_usd_per_mtok",
+        "output_usd_per_mtok"
+      ],
+      "title": "PricingRateCard",
+      "type": "object"
+    },
+    "ReasoningEffort": {
+      "enum": [
+        "low",
+        "high",
+        "max"
+      ],
+      "title": "ReasoningEffort",
+      "type": "string"
+    },
+    "RedactionSummary": {
+      "additionalProperties": false,
+      "properties": {
+        "total": {
+          "default": 0,
+          "title": "Total",
+          "type": "integer"
+        },
+        "by_type": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "title": "By Type",
+          "type": "object"
+        },
+        "restored_in_response": {
+          "default": true,
+          "title": "Restored In Response",
+          "type": "boolean"
+        }
+      },
+      "title": "RedactionSummary",
+      "type": "object"
+    },
+    "Remediation": {
+      "additionalProperties": false,
+      "properties": {
+        "summary": {
+          "maxLength": 2000,
+          "minLength": 1,
+          "title": "Summary",
+          "type": "string"
+        },
+        "steps": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 10,
+          "title": "Steps",
+          "type": "array"
+        },
+        "verification": {
+          "anyOf": [
+            {
+              "maxLength": 2000,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Verification"
+        },
+        "patch": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SuggestedPatch"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "summary"
+      ],
+      "title": "Remediation",
+      "type": "object"
+    },
+    "ReviewStats": {
+      "additionalProperties": false,
+      "properties": {
+        "files_changed": {
+          "default": 0,
+          "title": "Files Changed",
+          "type": "integer"
+        },
+        "files_analyzed": {
+          "default": 0,
+          "title": "Files Analyzed",
+          "type": "integer"
+        },
+        "files_omitted": {
+          "default": 0,
+          "title": "Files Omitted",
+          "type": "integer"
+        },
+        "hunks_analyzed": {
+          "default": 0,
+          "title": "Hunks Analyzed",
+          "type": "integer"
+        },
+        "diff_chars_sent": {
+          "default": 0,
+          "title": "Diff Chars Sent",
+          "type": "integer"
+        },
+        "diff_truncated": {
+          "default": false,
+          "title": "Diff Truncated",
+          "type": "boolean"
+        },
+        "findings_before_filter": {
+          "default": 0,
+          "title": "Findings Before Filter",
+          "type": "integer"
+        },
+        "findings_suppressed": {
+          "default": 0,
+          "title": "Findings Suppressed",
+          "type": "integer"
+        },
+        "invalid_locations_dropped": {
+          "default": 0,
+          "title": "Invalid Locations Dropped",
+          "type": "integer"
+        }
+      },
+      "title": "ReviewStats",
+      "type": "object"
+    },
+    "RuntimeInfo": {
+      "additionalProperties": false,
+      "properties": {
+        "provider": {
+          "const": "deepseek",
+          "default": "deepseek",
+          "title": "Provider",
+          "type": "string"
+        },
+        "base_url": {
+          "default": "https://api.deepseek.com",
+          "title": "Base Url",
+          "type": "string"
+        },
+        "model": {
+          "default": "deepseek-flash",
+          "title": "Model",
+          "type": "string"
+        },
+        "mode": {
+          "enum": [
+            "live",
+            "mock"
+          ],
+          "title": "Mode",
+          "type": "string"
+        },
+        "thinking": {
+          "title": "Thinking",
+          "type": "boolean"
+        },
+        "reasoning_effort": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ReasoningEffort"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "latency_ms": {
+          "minimum": 0,
+          "title": "Latency Ms",
+          "type": "integer"
+        },
+        "prompt_version": {
+          "title": "Prompt Version",
+          "type": "string"
+        },
+        "upstream_request_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Upstream Request Id"
+        }
+      },
+      "required": [
+        "mode",
+        "thinking",
+        "latency_ms",
+        "prompt_version"
+      ],
+      "title": "RuntimeInfo",
+      "type": "object"
+    },
+    "Severity": {
+      "enum": [
+        "info",
+        "low",
+        "medium",
+        "high",
+        "critical"
+      ],
+      "title": "Severity",
+      "type": "string"
+    },
+    "SeverityCounts": {
+      "additionalProperties": false,
+      "properties": {
+        "critical": {
+          "default": 0,
+          "title": "Critical",
+          "type": "integer"
+        },
+        "high": {
+          "default": 0,
+          "title": "High",
+          "type": "integer"
+        },
+        "medium": {
+          "default": 0,
+          "title": "Medium",
+          "type": "integer"
+        },
+        "low": {
+          "default": 0,
+          "title": "Low",
+          "type": "integer"
+        },
+        "info": {
+          "default": 0,
+          "title": "Info",
+          "type": "integer"
+        }
+      },
+      "title": "SeverityCounts",
+      "type": "object"
+    },
+    "SuggestedPatch": {
+      "additionalProperties": false,
+      "properties": {
+        "format": {
+          "const": "unified_diff",
+          "default": "unified_diff",
+          "title": "Format",
+          "type": "string"
+        },
+        "diff": {
+          "minLength": 1,
+          "title": "Diff",
+          "type": "string"
+        },
+        "applies_to": {
+          "const": "head",
+          "default": "head",
+          "title": "Applies To",
+          "type": "string"
+        }
+      },
+      "required": [
+        "diff"
+      ],
+      "title": "SuggestedPatch",
+      "type": "object"
+    },
+    "TenantSummary": {
+      "additionalProperties": false,
+      "properties": {
+        "tenant_id": {
+          "title": "Tenant Id",
+          "type": "string"
+        },
+        "plan": {
+          "$ref": "#/$defs/Plan"
+        }
+      },
+      "required": [
+        "tenant_id",
+        "plan"
+      ],
+      "title": "TenantSummary",
+      "type": "object"
+    },
+    "Usage": {
+      "additionalProperties": false,
+      "properties": {
+        "prompt_tokens": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Prompt Tokens",
+          "type": "integer"
+        },
+        "completion_tokens": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Completion Tokens",
+          "type": "integer"
+        },
+        "total_tokens": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Total Tokens",
+          "type": "integer"
+        },
+        "cache_hit_tokens": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Cache Hit Tokens",
+          "type": "integer"
+        },
+        "cache_miss_tokens": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Cache Miss Tokens",
+          "type": "integer"
+        },
+        "reasoning_tokens": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Reasoning Tokens",
+          "type": "integer"
+        },
+        "credits": {
+          "default": 0.0,
+          "minimum": 0.0,
+          "title": "Credits",
+          "type": "number"
+        },
+        "upstream_cost_usd": {
+          "default": 0.0,
+          "minimum": 0.0,
+          "title": "Upstream Cost Usd",
+          "type": "number"
+        },
+        "rate_card": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PricingRateCard"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "title": "Usage",
+      "type": "object"
+    },
+    "Verdict": {
+      "enum": [
+        "pass",
+        "warn",
+        "block"
+      ],
+      "title": "Verdict",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "request_id": {
+      "title": "Request Id",
+      "type": "string"
+    },
+    "status": {
+      "const": "completed",
+      "default": "completed",
+      "title": "Status",
+      "type": "string"
+    },
+    "tenant": {
+      "$ref": "#/$defs/TenantSummary"
+    },
+    "verdict": {
+      "$ref": "#/$defs/Verdict"
+    },
+    "risk_score": {
+      "maximum": 100,
+      "minimum": 0,
+      "title": "Risk Score",
+      "type": "integer"
+    },
+    "summary": {
+      "maxLength": 6000,
+      "title": "Summary",
+      "type": "string"
+    },
+    "findings": {
+      "items": {
+        "$ref": "#/$defs/Finding"
+      },
+      "title": "Findings",
+      "type": "array"
+    },
+    "counts": {
+      "$ref": "#/$defs/SeverityCounts"
+    },
+    "blocking_finding_ids": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Blocking Finding Ids",
+      "type": "array"
+    },
+    "policy": {
+      "$ref": "#/$defs/PolicySummary"
+    },
+    "stats": {
+      "$ref": "#/$defs/ReviewStats"
+    },
+    "data_handling": {
+      "$ref": "#/$defs/DataHandling"
+    },
+    "usage": {
+      "$ref": "#/$defs/Usage"
+    },
+    "runtime": {
+      "$ref": "#/$defs/RuntimeInfo"
+    },
+    "review_notes": {
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 20,
+      "title": "Review Notes",
+      "type": "array"
+    },
+    "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+    }
+  },
+  "required": [
+    "request_id",
+    "tenant",
+    "verdict",
+    "risk_score",
+    "summary",
+    "counts",
+    "policy",
+    "stats",
+    "data_handling",
+    "usage",
+    "runtime",
+    "created_at"
+  ],
+  "title": "PRReviewResponse",
+  "type": "object"
+}

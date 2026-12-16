@@ -1,0 +1,60 @@
+{
+  "alerts": [
+    {
+      "id": "alert-1001",
+      "timestamp": "2026-12-08T01:55:00Z",
+      "source": "edr",
+      "product": "endpoint-sensor",
+      "rule_name": "Suspicious PowerShell",
+      "severity": "high",
+      "message": "Encoded PowerShell launched by winword.exe",
+      "host": "fin-01",
+      "user": "alice@example.com",
+      "source_ip": "10.0.0.12",
+      "process": "powershell.exe -enc SQBFAFgA",
+      "domain": "cdn-sync.example",
+      "raw": {
+        "parent_process": "winword.exe",
+        "command_line": "powershell.exe -nop -w hidden -enc SQBFAFgA"
+      }
+    },
+    {
+      "id": "alert-1002",
+      "timestamp": "2026-12-08T01:57:00Z",
+      "source": "siem",
+      "product": "network-detections",
+      "rule_name": "Periodic outbound beacon",
+      "severity": "high",
+      "message": "Repeated HTTPS beacon to a newly observed domain",
+      "host": "fin-01",
+      "source_ip": "10.0.0.12",
+      "destination_ip": "203.0.113.7",
+      "domain": "cdn-sync.example"
+    },
+    {
+      "id": "alert-1003",
+      "timestamp": "2026-12-08T02:05:00Z",
+      "source": "identity",
+      "product": "idp",
+      "rule_name": "MFA fatigue",
+      "severity": "medium",
+      "message": "Five MFA prompts were sent to alice@example.com in three minutes",
+      "user": "alice@example.com"
+    }
+  ],
+  "window_start": "2026-12-08T01:50:00Z",
+  "window_end": "2026-12-08T02:10:00Z",
+  "environment": "production",
+  "context": {
+    "critical_assets": ["fin-01"],
+    "known_internal_cidrs": ["10.0.0.0/8"]
+  },
+  "policy_profile": "default",
+  "options": {
+    "thinking": "enabled",
+    "reasoning_effort": "high",
+    "zdr": false,
+    "max_alerts": 100,
+    "include_raw": true
+  }
+}

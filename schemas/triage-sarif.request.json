@@ -1,0 +1,219 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "CodeContext": {
+      "additionalProperties": false,
+      "properties": {
+        "file": {
+          "maxLength": 1024,
+          "minLength": 1,
+          "title": "File",
+          "type": "string"
+        },
+        "content": {
+          "maxLength": 32000,
+          "minLength": 1,
+          "title": "Content",
+          "type": "string"
+        },
+        "start_line": {
+          "default": 1,
+          "minimum": 1,
+          "title": "Start Line",
+          "type": "integer"
+        },
+        "language": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Language"
+        }
+      },
+      "required": [
+        "file",
+        "content"
+      ],
+      "title": "CodeContext",
+      "type": "object"
+    },
+    "ReasoningEffort": {
+      "enum": [
+        "low",
+        "high",
+        "max"
+      ],
+      "title": "ReasoningEffort",
+      "type": "string"
+    },
+    "RepositoryRef": {
+      "additionalProperties": false,
+      "properties": {
+        "provider": {
+          "default": "github",
+          "enum": [
+            "github",
+            "gitlab",
+            "bitbucket",
+            "azure_devops",
+            "local"
+          ],
+          "title": "Provider",
+          "type": "string"
+        },
+        "owner": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Owner",
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "url": {
+          "anyOf": [
+            {
+              "maxLength": 2048,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Url"
+        },
+        "default_branch": {
+          "default": "main",
+          "maxLength": 255,
+          "title": "Default Branch",
+          "type": "string"
+        }
+      },
+      "required": [
+        "owner",
+        "name"
+      ],
+      "title": "RepositoryRef",
+      "type": "object"
+    },
+    "SarifTriageOptions": {
+      "additionalProperties": false,
+      "properties": {
+        "thinking": {
+          "$ref": "#/$defs/ThinkingMode",
+          "default": "disabled"
+        },
+        "reasoning_effort": {
+          "$ref": "#/$defs/ReasoningEffort",
+          "default": "low"
+        },
+        "include_patch": {
+          "default": true,
+          "title": "Include Patch",
+          "type": "boolean"
+        },
+        "zdr": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Zdr"
+        },
+        "max_results": {
+          "default": 25,
+          "maximum": 100,
+          "minimum": 1,
+          "title": "Max Results",
+          "type": "integer"
+        }
+      },
+      "title": "SarifTriageOptions",
+      "type": "object"
+    },
+    "ThinkingMode": {
+      "enum": [
+        "auto",
+        "enabled",
+        "disabled"
+      ],
+      "title": "ThinkingMode",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "repository": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/RepositoryRef"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "revision": {
+      "anyOf": [
+        {
+          "maxLength": 128,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Revision"
+    },
+    "sarif": {
+      "additionalProperties": true,
+      "title": "Sarif",
+      "type": "object"
+    },
+    "code_context": {
+      "items": {
+        "$ref": "#/$defs/CodeContext"
+      },
+      "maxItems": 20,
+      "title": "Code Context",
+      "type": "array"
+    },
+    "policy_profile": {
+      "anyOf": [
+        {
+          "maxLength": 64,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Policy Profile"
+    },
+    "options": {
+      "$ref": "#/$defs/SarifTriageOptions"
+    }
+  },
+  "required": [
+    "sarif"
+  ],
+  "title": "SarifTriageRequest",
+  "type": "object"
+}
